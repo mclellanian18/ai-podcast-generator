@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Byte — AI Podcast Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== Reset ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ===== Design Tokens ===== */
+:root {
+  --bg:          #0b0d14;
+  --surface:     #12151f;
+  --surface2:    #1a1e2e;
+  --surface3:    #222638;
+  --border:      #272c40;
+  --border-light:#2e3450;
+  --text:        #e8eaf4;
+  --text-muted:  #7b80a0;
+  --text-dim:    #4e5470;
+  --accent:      #6c63ff;
+  --accent-light:#8b84ff;
+  --accent-glow: rgba(108, 99, 255, 0.18);
+  --accent-dim:  rgba(108, 99, 255, 0.08);
+  --teal:        #22d3ee;
+  --green:       #34d399;
+  --amber:       #fbbf24;
+  --red:         #f87171;
+  --rose:        #fb7185;
+  --pink:        #e879f9;
+  --radius-sm:   8px;
+  --radius:      12px;
+  --radius-lg:   18px;
+  --shadow:      0 4px 24px rgba(0,0,0,0.4);
+  --font:        'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --transition:  0.18s ease;
+}
+
+/* ===== Base ===== */
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===== Layout ===== */
+.app {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 48px 20px 96px;
+}
+
+/* ===== Header ===== */
+.header {
+  text-align: center;
+  margin-bottom: 52px;
+  padding-top: 8px;
+}
+.header-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, var(--accent), #9333ea);
+  margin-bottom: 20px;
+  box-shadow: 0 0 40px rgba(108, 99, 255, 0.35);
+}
+.header-logo svg {
+  width: 32px;
+  height: 32px;
+  fill: white;
+}
+.header h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+.header h1 span {
+  background: linear-gradient(135deg, var(--accent-light), var(--pink), var(--teal));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.header p {
+  color: var(--text-muted);
+  font-size: 0.97rem;
+}
+
+/* ===== Section Title ===== */
+.section-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 12px;
+}
+
+/* ===== Card ===== */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  margin-bottom: 20px;
+}
+.card-title {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card-title svg { opacity: 0.6; flex-shrink: 0; }
+
+/* ===== Category Grid ===== */
+.categories-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+}
+.cat-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 10px;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--border);
+  background: var(--surface2);
+  cursor: pointer;
+  transition: all var(--transition);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cat-chip:hover {
+  border-color: var(--border-light);
+  background: var(--surface3);
+}
+.cat-chip.active {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+  box-shadow: 0 0 0 1px var(--accent) inset;
+}
+.cat-chip.active .cat-icon { filter: none; }
+.cat-icon {
+  font-size: 1.5rem;
+  line-height: 1;
+  filter: saturate(0.4) brightness(0.7);
+  transition: filter var(--transition);
+}
+.cat-chip.active .cat-icon { filter: saturate(1) brightness(1); }
+.cat-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  color: var(--text-muted);
+  text-align: center;
+  line-height: 1.3;
+}
+.cat-chip.active .cat-label { color: var(--accent-light); }
+.cat-badge {
+  font-size: 0.62rem;
+  background: var(--surface3);
+  color: var(--text-dim);
+  padding: 1px 6px;
+  border-radius: 20px;
+}
+.cat-chip.active .cat-badge {
+  background: var(--accent-glow);
+  color: var(--accent-light);
+}
+
+/* WNY Health special styling */
+.cat-chip[data-cat="wny_health"] {
+  border-color: rgba(34, 211, 238, 0.2);
+}
+.cat-chip[data-cat="wny_health"]:hover {
+  border-color: rgba(34, 211, 238, 0.4);
+}
+.cat-chip[data-cat="wny_health"].active {
+  border-color: var(--teal);
+  background: rgba(34, 211, 238, 0.07);
+  box-shadow: 0 0 0 1px var(--teal) inset;
+}
+.cat-chip[data-cat="wny_health"].active .cat-label { color: var(--teal); }
+.cat-chip[data-cat="wny_health"].active .cat-badge {
+  background: rgba(34, 211, 238, 0.12);
+  color: var(--teal);
+}
+.cat-chip[data-cat="wny_health"].active .cat-icon { filter: none; }
+
+/* ===== Form Controls ===== */
+.form-row {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.form-group {
+  flex: 1;
+  min-width: 180px;
+}
+.form-group + .form-group { }
+label.field-label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 7px;
+}
+input[type="text"],
+input[type="password"],
+input[type="number"],
+select {
+  width: 100%;
+  padding: 10px 14px;
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  -webkit-appearance: none;
+  appearance: none;
+}
+input:focus, select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237b80a0' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 36px;
+  cursor: pointer;
+}
+input[type="range"] {
+  width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+  outline: none;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+  cursor: pointer;
+  transition: box-shadow var(--transition);
+}
+input[type="range"]::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 0 6px var(--accent-glow);
+}
+.range-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.range-value {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--accent-light);
+  min-width: 24px;
+  text-align: center;
+}
+
+/* ===== API Key Section ===== */
+.api-section {
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  transition: max-height 0.3s ease, opacity 0.25s ease, margin 0.3s ease;
+  margin-top: 0;
+}
+.api-section.visible {
+  max-height: 300px;
+  opacity: 1;
+  margin-top: 16px;
+}
+
+/* ===== Custom Feeds ===== */
+.collapsible-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  padding: 4px 0;
+}
+.collapsible-header:hover .toggle-icon { color: var(--accent-light); }
+.toggle-icon {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  transition: transform var(--transition), color var(--transition);
+}
+.collapsible-header.open .toggle-icon { transform: rotate(180deg); }
+.collapsible-body {
+  overflow: hidden;
+  max-height: 0;
+  transition: max-height 0.35s ease;
+}
+.collapsible-body.open { max-height: 600px; }
+
+.feed-entry {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.feed-entry input, .feed-entry select { flex: 1; min-width: 160px; }
+.feed-remove {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 6px;
+  transition: color var(--transition), background var(--transition);
+  font-size: 1.1rem;
+  line-height: 1;
+  flex-shrink: 0;
+  align-self: center;
+}
+.feed-remove:hover { color: var(--red); background: rgba(248, 113, 113, 0.1); }
+.add-feed-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface2);
+  border: 1.5px dashed var(--border-light);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.add-feed-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent-light);
+  background: var(--accent-dim);
+}
+
+/* ===== Generate Button ===== */
+.generate-btn {
+  width: 100%;
+  padding: 16px 32px;
+  border-radius: var(--radius);
+  border: none;
+  background: linear-gradient(135deg, var(--accent), #9333ea);
+  color: #fff;
+  font-family: var(--font);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  transition: opacity var(--transition), transform var(--transition), box-shadow var(--transition);
+  box-shadow: 0 4px 20px rgba(108, 99, 255, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.generate-btn:hover:not(:disabled) {
+  opacity: 0.92;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 28px rgba(108, 99, 255, 0.5);
+}
+.generate-btn:active:not(:disabled) { transform: translateY(0); }
+.generate-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+/* ===== Progress ===== */
+#progress-card { display: none; }
+.progress-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.progress-status {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+.progress-pct {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--accent-light);
+}
+.progress-bar-bg {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface3);
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--pink));
+  width: 0%;
+  transition: width 0.5s ease;
+}
+.steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  transition: color var(--transition);
+}
+.step.active { color: var(--text); }
+.step.done { color: var(--green); }
+.step-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--surface3);
+  border: 2px solid var(--border);
+  flex-shrink: 0;
+  transition: all var(--transition);
+}
+.step.active .step-dot {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+.step.done .step-dot {
+  background: var(--green);
+  border-color: var(--green);
+}
+.step-spinner {
+  display: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--accent-glow);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+.step.active .step-dot { display: none; }
+.step.active .step-spinner { display: block; }
+
+/* ===== Error Box ===== */
+.error-box {
+  border-radius: var(--radius-sm);
+  background: rgba(248, 113, 113, 0.08);
+  border: 1px solid rgba(248, 113, 113, 0.25);
+  padding: 14px 16px;
+  color: var(--red);
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+  margin-top: 12px;
+  display: none;
+}
+.error-box.visible { display: block; }
+
+/* ===== Audio Player ===== */
+#audio-card { display: none; }
+.player-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.player-meta {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 4px 11px;
+  color: var(--text-muted);
+}
+.meta-pill svg { opacity: 0.7; }
+audio {
+  flex: 1;
+  min-width: 200px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  accent-color: var(--accent);
+}
+audio::-webkit-media-controls-panel { background: var(--surface2); }
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--surface2);
+  color: var(--text-muted);
+  font-family: var(--font);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+.btn-icon:hover {
+  border-color: var(--accent);
+  color: var(--accent-light);
+  background: var(--accent-dim);
+}
+.btn-icon.primary {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--accent-light);
+}
+
+/* ===== Script Viewer ===== */
+.script-container {
+  overflow: hidden;
+  max-height: 0;
+  transition: max-height 0.4s ease;
+  margin-top: 0;
+}
+.script-container.open {
+  max-height: 500px;
+  margin-top: 14px;
+}
+.script-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  font-size: 0.82rem;
+  line-height: 1.75;
+  color: var(--text-muted);
+  white-space: pre-wrap;
+  overflow-y: auto;
+  max-height: 460px;
+}
+
+/* ===== Articles Grid ===== */
+#articles-card { display: none; }
+.articles-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.article-item {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  transition: border-color var(--transition);
+}
+.article-item:hover { border-color: var(--border-light); }
+.article-num {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent-light);
+  background: var(--accent-dim);
+  border-radius: 6px;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.article-body { flex: 1; min-width: 0; }
+.article-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.article-title a {
+  color: inherit;
+  text-decoration: none;
+}
+.article-title a:hover { color: var(--accent-light); }
+.article-summary {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.article-meta {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.source-tag {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--text-dim);
+}
+.cat-tag {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 20px;
+  letter-spacing: 0.3px;
+}
+.cat-tag.world     { background: rgba(251, 191, 36,  0.12); color: #fbbf24; }
+.cat-tag.tech      { background: rgba(52,  211, 153, 0.12); color: #34d399; }
+.cat-tag.business  { background: rgba(96,  165, 250, 0.12); color: #60a5fa; }
+.cat-tag.sports    { background: rgba(248, 113, 113, 0.12); color: #f87171; }
+.cat-tag.science   { background: rgba(167, 139, 250, 0.12); color: #a78bfa; }
+.cat-tag.health    { background: rgba(251, 113, 133, 0.12); color: #fb7185; }
+.cat-tag.wny_health { background: rgba(34, 211, 238, 0.12); color: #22d3ee; }
+.cat-tag.custom    { background: rgba(251, 191, 36,  0.10); color: #fbbf24; }
+
+/* ===== Episodes ===== */
+#episodes-card { display: none; }
+.episodes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.episode-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  transition: border-color var(--transition);
+  flex-wrap: wrap;
+}
+.episode-item:hover { border-color: var(--border-light); }
+.ep-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--accent-dim);
+  border: 1px solid var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 1rem;
+}
+.ep-info { flex: 1; min-width: 120px; }
+.ep-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ep-meta {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.ep-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* ===== Divider ===== */
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 0 18px;
+}
+
+/* ===== Animations ===== */
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.fade-in { animation: fadeIn 0.3s ease forwards; }
+
+/* ===== Responsive ===== */
+@media (max-width: 600px) {
+  .app { padding: 28px 16px 64px; }
+  .header h1 { font-size: 1.6rem; }
+  .categories-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+  .form-row { flex-direction: column; }
+  .form-group { min-width: auto; }
+  .player-row { flex-direction: column; align-items: stretch; }
+  audio { width: 100%; }
+}
+
+/* ===== Success Banner ===== */
+.success-banner {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  background: rgba(52, 211, 153, 0.1);
+  border: 1px solid rgba(52, 211, 153, 0.25);
+  color: var(--green);
+  font-size: 0.88rem;
+  font-weight: 500;
+  margin-bottom: 18px;
+}
+.success-banner.visible { display: flex; }
+
+/* ===== Info Tag ===== */
+.info-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 20px;
+  background: rgba(34, 211, 238, 0.1);
+  color: var(--teal);
+  border: 1px solid rgba(34, 211, 238, 0.2);
+  margin-left: 8px;
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-logo">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+        <line x1="12" y1="19" x2="12" y2="23" stroke="white" stroke-width="2" fill="none"/>
+        <line x1="8" y1="23" x2="16" y2="23" stroke="white" stroke-width="2" fill="none"/>
+      </svg>
+    </div>
+    <h1>Daily <span>Byte</span></h1>
+    <p>AI-powered news podcast — curated, scripted, and spoken for you</p>
+  </header>
+
+  <!-- Configure Card -->
+  <div class="card">
+    <div class="card-title">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+      Configure Podcast
+    </div>
+
+    <!-- Categories -->
+    <p class="section-title">News Categories</p>
+    <div class="categories-grid" id="categories-grid">
+      <!-- Populated by JS -->
+    </div>
+
+    <div class="divider" style="margin-top:20px;"></div>
+
+    <!-- Settings row -->
+    <div class="form-row" style="margin-bottom:16px;">
+      <div class="form-group">
+        <label class="field-label">Podcast Name</label>
+        <input type="text" id="podcast-name" value="The Daily Byte" placeholder="The Daily Byte">
+      </div>
+      <div class="form-group" style="max-width:160px;flex:0 0 160px;">
+        <label class="field-label">Max Articles</label>
+        <div class="range-row">
+          <input type="range" id="max-articles" min="3" max="25" value="10" oninput="document.getElementById('articles-val').textContent=this.value">
+          <span class="range-value" id="articles-val">10</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Voice + keys -->
+    <div class="form-row">
+      <div class="form-group">
+        <label class="field-label">Voice Engine</label>
+        <select id="tts-engine" onchange="onTtsChange()">
+          <option value="gtts">gTTS — Free (Google Translate)</option>
+          <option value="elevenlabs">ElevenLabs — Premium AI Voice</option>
+          <option value="google_cloud">Google Cloud TTS</option>
+          <option value="pyttsx3">pyttsx3 — Offline</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- ElevenLabs fields -->
+    <div class="api-section" id="elevenlabs-section">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="field-label">ElevenLabs API Key</label>
+          <input type="password" id="elevenlabs-key" placeholder="sk_...">
+        </div>
+        <div class="form-group">
+          <label class="field-label">Voice ID <span style="font-weight:400;text-transform:none;letter-spacing:0;">(optional)</span></label>
+          <input type="text" id="elevenlabs-voice" placeholder="nPczCjzI2devNBz1zQrb">
+        </div>
+      </div>
+      <div class="form-row" style="margin-top:0;">
+        <div class="form-group">
+          <label class="field-label">Model</label>
+          <select id="elevenlabs-model">
+            <option value="eleven_multilingual_v2">eleven_multilingual_v2</option>
+            <option value="eleven_v3">eleven_v3</option>
+            <option value="eleven_flash_v2_5">eleven_flash_v2_5 (fast)</option>
+            <option value="eleven_turbo_v2_5">eleven_turbo_v2_5</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Google Cloud field -->
+    <div class="api-section" id="gcloud-section">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="field-label">Service Account JSON Path</label>
+          <input type="text" id="gcloud-key" placeholder="/path/to/service-account.json">
+        </div>
+      </div>
+    </div>
+
+    <!-- NewsAPI key -->
+    <div style="margin-top:16px;">
+      <div class="form-group">
+        <label class="field-label">NewsAPI Key <span style="font-weight:400;text-transform:none;letter-spacing:0;">(optional — fallback when RSS is sparse)</span></label>
+        <input type="password" id="newsapi-key" placeholder="Optional — newsapi.org key">
+      </div>
+    </div>
+
+    <!-- Custom Feeds -->
+    <div style="margin-top:22px;">
+      <div class="collapsible-header" id="feeds-toggle" onclick="toggleCollapsible('feeds-body','feeds-toggle')">
+        <p class="section-title" style="margin:0;">Custom RSS Feeds</p>
+        <span class="toggle-icon">▼</span>
+      </div>
+      <div class="collapsible-body" id="feeds-body">
+        <div id="custom-feeds-list"></div>
+        <button class="add-feed-btn" onclick="addCustomFeed()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Custom Feed
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generate Button -->
+  <button class="generate-btn" id="generate-btn" onclick="generatePodcast()">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    Generate Podcast
+  </button>
+
+  <!-- Progress Card -->
+  <div class="card" id="progress-card" style="margin-top:20px;">
+    <div class="card-title">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Generating…
+    </div>
+    <div class="progress-header">
+      <span class="progress-status" id="progress-msg">Starting…</span>
+      <span class="progress-pct" id="progress-pct">0%</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progress-bar"></div>
+    </div>
+    <div class="steps-list" id="steps-list">
+      <div class="step" id="step-fetch">
+        <div class="step-dot"></div>
+        <div class="step-spinner"></div>
+        <span>Fetching articles from RSS feeds</span>
+      </div>
+      <div class="step" id="step-enrich">
+        <div class="step-dot"></div>
+        <div class="step-spinner"></div>
+        <span>Enriching article content</span>
+      </div>
+      <div class="step" id="step-script">
+        <div class="step-dot"></div>
+        <div class="step-spinner"></div>
+        <span>Generating podcast script</span>
+      </div>
+      <div class="step" id="step-audio">
+        <div class="step-dot"></div>
+        <div class="step-spinner"></div>
+        <span>Converting script to audio</span>
+      </div>
+    </div>
+    <div class="error-box" id="error-box"></div>
+  </div>
+
+  <!-- Audio Player Card -->
+  <div class="card fade-in" id="audio-card" style="margin-top:20px;">
+    <div class="card-title" style="margin-bottom:12px;">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      Podcast Ready
+    </div>
+    <div class="success-banner visible" id="success-banner">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      Your podcast has been generated successfully!
+    </div>
+    <div class="player-meta" id="player-meta"></div>
+    <div class="player-row">
+      <audio id="audio-player" controls preload="none"></audio>
+      <a class="btn-icon primary" id="download-btn" href="#" download>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download
+      </a>
+      <button class="btn-icon" id="view-script-btn" onclick="toggleScript()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        View Script
+      </button>
+    </div>
+    <div class="script-container" id="script-container">
+      <div class="script-box" id="script-box"></div>
+    </div>
+  </div>
+
+  <!-- Articles Card -->
+  <div class="card fade-in" id="articles-card" style="margin-top:20px;">
+    <div class="card-title">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Articles Included
+      <span id="article-count-badge" class="info-tag"></span>
+    </div>
+    <div class="articles-grid" id="articles-list"></div>
+  </div>
+
+  <!-- Episodes Card -->
+  <div class="card" id="episodes-card" style="margin-top:20px;">
+    <div class="card-title">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      Episode History
+    </div>
+    <div class="episodes-list" id="episodes-list">
+      <p style="color:var(--text-dim);font-size:0.85rem;text-align:center;padding:20px 0;">No episodes yet. Generate your first podcast above!</p>
+    </div>
+  </div>
+
+</div><!-- end .app -->
+
+<script>
+// ===== State =====
+let selectedCategories = ['world'];
+let pollInterval = null;
+let currentScript = '';
+let categoryData = {};
+
+// ===== Category config =====
+const CAT_META = {
+  world:      { icon: '🌍', defaultLabel: 'World News' },
+  tech:       { icon: '💻', defaultLabel: 'Technology' },
+  business:   { icon: '📊', defaultLabel: 'Business' },
+  sports:     { icon: '🏈', defaultLabel: 'Sports' },
+  science:    { icon: '🔬', defaultLabel: 'Science' },
+  health:     { icon: '💊', defaultLabel: 'Healthcare' },
+  wny_health: { icon: '🏥', defaultLabel: 'WNY Healthcare' },
+};
+
+// ===== Boot =====
+(async () => {
+  await loadCategories();
+  await loadEpisodes();
+})();
+
+async function loadCategories() {
+  try {
+    const res = await fetch('/api/categories');
+    categoryData = await res.json();
+  } catch (e) {
+    // Fallback to built-in list if server not responding yet
+    categoryData = Object.fromEntries(
+      Object.keys(CAT_META).map(k => [k, { label: CAT_META[k].defaultLabel, feed_count: 0 }])
+    );
+  }
+
+  const grid = document.getElementById('categories-grid');
+  grid.innerHTML = '';
+
+  for (const [cat, info] of Object.entries(categoryData)) {
+    const meta = CAT_META[cat] || { icon: '📰', defaultLabel: cat };
+    const label = info.label || meta.defaultLabel;
+    const isActive = selectedCategories.includes(cat);
+
+    const chip = document.createElement('div');
+    chip.className = `cat-chip${isActive ? ' active' : ''}`;
+    chip.dataset.cat = cat;
+    chip.onclick = () => toggleCategory(cat, chip);
+    chip.innerHTML = `
+      <span class="cat-icon">${meta.icon}</span>
+      <span class="cat-label">${label}</span>
+      ${info.feed_count ? `<span class="cat-badge">${info.feed_count} feeds</span>` : ''}
+    `;
+    grid.appendChild(chip);
+  }
+}
+
+function toggleCategory(cat, chip) {
+  const idx = selectedCategories.indexOf(cat);
+  if (idx === -1) {
+    selectedCategories.push(cat);
+    chip.classList.add('active');
+  } else {
+    if (selectedCategories.length === 1) return; // Keep at least one
+    selectedCategories.splice(idx, 1);
+    chip.classList.remove('active');
+  }
+}
+
+// ===== TTS change =====
+function onTtsChange() {
+  const v = document.getElementById('tts-engine').value;
+  document.getElementById('elevenlabs-section').classList.toggle('visible', v === 'elevenlabs');
+  document.getElementById('gcloud-section').classList.toggle('visible', v === 'google_cloud');
+}
+
+// ===== Collapsible =====
+function toggleCollapsible(bodyId, headerId) {
+  const body = document.getElementById(bodyId);
+  const header = document.getElementById(headerId);
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  header.classList.toggle('open', !isOpen);
+}
+
+// ===== Custom Feeds =====
+let feedCount = 0;
+function addCustomFeed() {
+  feedCount++;
+  const id = `feed-${feedCount}`;
+  const div = document.createElement('div');
+  div.className = 'feed-entry';
+  div.id = id;
+  div.innerHTML = `
+    <input type="text" placeholder="Feed URL (https://...)" class="feed-url">
+    <input type="text" placeholder="Name (optional)" class="feed-name" style="max-width:160px;flex:0 0 160px;">
+    <select class="feed-cat" style="max-width:130px;flex:0 0 130px;">
+      ${Object.entries(categoryData).map(([k,v]) => `<option value="${k}">${v.label || k}</option>`).join('')}
+      <option value="custom">Custom</option>
+    </select>
+    <select class="feed-auth" onchange="onAuthChange(this)" style="max-width:120px;flex:0 0 120px;">
+      <option value="">No Auth</option>
+      <option value="bearer">Bearer Token</option>
+      <option value="api_key">API Key (Header)</option>
+      <option value="query_param">API Key (Query)</option>
+      <option value="basic">Basic Auth</option>
+      <option value="cookie">Cookie</option>
+    </select>
+    <input type="text" placeholder="Auth value" class="feed-auth-val" style="display:none;max-width:160px;flex:0 0 160px;">
+    <input type="text" placeholder="Header/param name" class="feed-auth-header" style="display:none;max-width:140px;flex:0 0 140px;">
+    <button class="feed-remove" onclick="document.getElementById('${id}').remove()" title="Remove">✕</button>
+  `;
+  document.getElementById('custom-feeds-list').appendChild(div);
+}
+
+function onAuthChange(sel) {
+  const entry = sel.closest('.feed-entry');
+  const authVal = entry.querySelector('.feed-auth-val');
+  const authHeader = entry.querySelector('.feed-auth-header');
+  const needsVal = sel.value !== '';
+  const needsHeader = ['api_key', 'query_param', 'header'].includes(sel.value);
+  authVal.style.display = needsVal ? '' : 'none';
+  authHeader.style.display = needsHeader ? '' : 'none';
+}
+
+function getCustomFeeds() {
+  return [...document.querySelectorAll('.feed-entry')]
+    .map(el => {
+      const url = el.querySelector('.feed-url').value.trim();
+      if (!url) return null;
+      const entry = {
+        url,
+        name: el.querySelector('.feed-name').value.trim(),
+        category: el.querySelector('.feed-cat').value,
+      };
+      const authType = el.querySelector('.feed-auth').value;
+      if (authType) {
+        entry.auth_type = authType;
+        const authVal = el.querySelector('.feed-auth-val').value.trim();
+        if (authVal) entry.auth_value = authVal;
+        const authHdr = el.querySelector('.feed-auth-header').value.trim();
+        if (authHdr) entry.auth_header = authHdr;
+      }
+      return entry;
+    })
+    .filter(Boolean);
+}
+
+// ===== Generate =====
+async function generatePodcast() {
+  const btn = document.getElementById('generate-btn');
+  btn.disabled = true;
+  btn.innerHTML = `
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="animation:spin 0.8s linear infinite"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74"/></svg>
+    Generating…`;
+
+  resetProgress();
+  document.getElementById('progress-card').style.display = 'block';
+  document.getElementById('audio-card').style.display = 'none';
+  document.getElementById('articles-card').style.display = 'none';
+
+  const payload = {
+    categories: selectedCategories,
+    tts: document.getElementById('tts-engine').value,
+    max_articles: parseInt(document.getElementById('max-articles').value),
+    podcast_name: document.getElementById('podcast-name').value.trim() || 'The Daily Byte',
+    custom_feeds: getCustomFeeds(),
+  };
+
+  const tts = payload.tts;
+  if (tts === 'elevenlabs') {
+    const key = document.getElementById('elevenlabs-key').value.trim();
+    if (key) payload.elevenlabs_api_key = key;
+    const voice = document.getElementById('elevenlabs-voice').value.trim();
+    if (voice) payload.elevenlabs_voice_id = voice;
+    payload.elevenlabs_model = document.getElementById('elevenlabs-model').value;
+  }
+  const newsKey = document.getElementById('newsapi-key').value.trim();
+  if (newsKey) payload.newsapi_key = newsKey;
+
+  try {
+    const res = await fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const { job_id } = await res.json();
+    pollJob(job_id);
+  } catch (e) {
+    showError('Failed to start generation: ' + e.message);
+    resetBtn();
+  }
+}
+
+// ===== Poll =====
+function pollJob(jobId) {
+  if (pollInterval) clearInterval(pollInterval);
+  pollInterval = setInterval(async () => {
+    try {
+      const res = await fetch(`/api/status/${jobId}`);
+      const job = await res.json();
+      updateProgress(job);
+      if (job.status === 'done' || job.status === 'error') {
+        clearInterval(pollInterval);
+        resetBtn();
+        if (job.status === 'done') onDone(job);
+        else showError(job.error || 'Unknown error occurred.');
+      }
+    } catch (e) {
+      console.error('Poll error:', e);
+    }
+  }, 1200);
+}
+
+// ===== Progress UI =====
+function resetProgress() {
+  updateProgress({ progress: 0, message: 'Starting…', status: 'queued' });
+  document.getElementById('error-box').classList.remove('visible');
+  ['fetch','enrich','script','audio'].forEach(s => {
+    const el = document.getElementById(`step-${s}`);
+    el.classList.remove('active','done');
+  });
+}
+
+function updateProgress(job) {
+  const pct = job.progress || 0;
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-pct').textContent = pct + '%';
+  document.getElementById('progress-msg').textContent = job.message || '';
+
+  // Map progress % to step states
+  const steps = ['fetch', 'enrich', 'script', 'audio'];
+  const thresholds = [10, 30, 45, 60];
+
+  steps.forEach((s, i) => {
+    const el = document.getElementById(`step-${s}`);
+    const threshold = thresholds[i];
+    const nextThreshold = thresholds[i + 1] || 101;
+    if (pct > nextThreshold) {
+      el.classList.remove('active');
+      el.classList.add('done');
+    } else if (pct >= threshold && pct <= nextThreshold) {
+      el.classList.remove('done');
+      el.classList.add('active');
+    } else {
+      el.classList.remove('active', 'done');
+    }
+  });
+  if (pct >= 100) steps.forEach(s => document.getElementById(`step-${s}`).classList.add('done'));
+
+  // Show articles as they arrive
+  if (job.articles && job.articles.length) renderArticles(job.articles);
+}
+
+function showError(msg) {
+  const box = document.getElementById('error-box');
+  box.textContent = msg;
+  box.classList.add('visible');
+  document.getElementById('progress-card').style.display = 'block';
+}
+
+// ===== Done =====
+async function onDone(job) {
+  document.getElementById('progress-card').style.display = 'none';
+
+  // Load and show audio
+  const filename = job.result_file;
+  const audio = document.getElementById('audio-player');
+  audio.src = `/api/audio/${filename}`;
+  document.getElementById('download-btn').href = `/api/download/${filename}`;
+
+  // Meta pills
+  const meta = document.getElementById('player-meta');
+  meta.innerHTML = [
+    job.duration   ? pill('🕐', job.duration) : '',
+    job.word_count ? pill('📝', `${job.word_count.toLocaleString()} words`) : '',
+    job.file_size  ? pill('💾', job.file_size) : '',
+    job.article_count ? pill('📰', `${job.article_count} articles`) : '',
+  ].join('');
+
+  // Script
+  if (job.script) {
+    currentScript = job.script;
+    document.getElementById('script-box').textContent = job.script;
+  } else {
+    // Fetch from API
+    try {
+      const r = await fetch(`/api/script/${filename}`);
+      const d = await r.json();
+      if (d.script) {
+        currentScript = d.script;
+        document.getElementById('script-box').textContent = d.script;
+      }
+    } catch {}
+  }
+
+  document.getElementById('audio-card').style.display = 'block';
+  await loadEpisodes();
+}
+
+function pill(icon, text) {
+  return `<span class="meta-pill">${icon} ${text}</span>`;
+}
+
+// ===== Script Toggle =====
+function toggleScript() {
+  const container = document.getElementById('script-container');
+  const btn = document.getElementById('view-script-btn');
+  const isOpen = container.classList.toggle('open');
+  btn.innerHTML = isOpen
+    ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg> Hide Script`
+    : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> View Script`;
+}
+
+// ===== Articles =====
+function renderArticles(articles) {
+  const card = document.getElementById('articles-card');
+  const list = document.getElementById('articles-list');
+  const badge = document.getElementById('article-count-badge');
+  badge.textContent = `${articles.length} articles`;
+  list.innerHTML = articles.map((a, i) => {
+    const catClass = a.category.replace('_', '_'); // keep as-is for CSS
+    return `
+      <div class="article-item">
+        <div class="article-num">${i + 1}</div>
+        <div class="article-body">
+          <div class="article-title">
+            ${a.link
+              ? `<a href="${escHtml(a.link)}" target="_blank" rel="noopener">${escHtml(a.title)}</a>`
+              : escHtml(a.title)
+            }
+          </div>
+          ${a.summary ? `<div class="article-summary">${escHtml(a.summary)}</div>` : ''}
+          <div class="article-meta">
+            <span class="source-tag">${escHtml(a.source)}</span>
+            <span class="cat-tag ${a.category}">${escHtml(catLabel(a.category))}</span>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+  card.style.display = 'block';
+}
+
+// ===== Episodes =====
+async function loadEpisodes() {
+  try {
+    const res = await fetch('/api/episodes');
+    const episodes = await res.json();
+    const card = document.getElementById('episodes-card');
+    const list = document.getElementById('episodes-list');
+    if (!episodes.length) {
+      list.innerHTML = '<p style="color:var(--text-dim);font-size:0.85rem;text-align:center;padding:20px 0;">No episodes yet. Generate your first podcast above!</p>';
+      card.style.display = 'block';
+      return;
+    }
+    list.innerHTML = episodes.map(ep => {
+      const name = ep.filename.replace('podcast_', '').replace('.mp3', '');
+      return `
+        <div class="episode-item">
+          <div class="ep-icon">🎙️</div>
+          <div class="ep-info">
+            <div class="ep-title">${escHtml(ep.date || name)}</div>
+            <div class="ep-meta">${ep.size}${ep.has_script ? ' · Has script' : ''}</div>
+          </div>
+          <div class="ep-actions">
+            <button class="btn-icon" onclick="playEpisode('${ep.filename}')" title="Play">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Play
+            </button>
+            <a class="btn-icon" href="/api/download/${ep.filename}" download title="Download">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Download
+            </a>
+            ${ep.has_script ? `
+            <button class="btn-icon" onclick="loadEpisodeScript('${ep.filename}')" title="View script">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              Script
+            </button>` : ''}
+          </div>
+        </div>`;
+    }).join('');
+    card.style.display = 'block';
+  } catch (e) {
+    console.error('Failed to load episodes:', e);
+  }
+}
+
+function playEpisode(filename) {
+  const audio = document.getElementById('audio-player');
+  document.getElementById('download-btn').href = `/api/download/${filename}`;
+  audio.src = `/api/audio/${filename}`;
+  document.getElementById('audio-card').style.display = 'block';
+  audio.play().catch(() => {});
+  document.getElementById('audio-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+async function loadEpisodeScript(filename) {
+  try {
+    const res = await fetch(`/api/script/${filename}`);
+    const data = await res.json();
+    if (data.script) {
+      document.getElementById('script-box').textContent = data.script;
+      document.getElementById('audio-card').style.display = 'block';
+      const container = document.getElementById('script-container');
+      container.classList.add('open');
+      document.getElementById('audio-card').scrollIntoView({ behavior: 'smooth' });
+    }
+  } catch (e) {
+    alert('Could not load script: ' + e.message);
+  }
+}
+
+// ===== Helpers =====
+function resetBtn() {
+  const btn = document.getElementById('generate-btn');
+  btn.disabled = false;
+  btn.innerHTML = `
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    Generate Podcast`;
+}
+
+function catLabel(cat) {
+  if (categoryData[cat]) return categoryData[cat].label || cat;
+  return (CAT_META[cat] || {}).defaultLabel || cat.replace(/_/g, ' ');
+}
+
+function escHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+</script>
+</body>
+</html>

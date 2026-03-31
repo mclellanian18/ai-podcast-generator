@@ -1,0 +1,26 @@
+# Core dependencies (required)
+feedparser>=6.0.0
+requests>=2.28.0
+beautifulsoup4>=4.12.0
+gTTS>=2.3.0
+flask>=3.0.0
+PyYAML>=6.0
+gunicorn>=21.2.0
+
+# Optional: ElevenLabs TTS (set ELEVENLABS_API_KEY env var)
+# elevenlabs>=0.2.0
+
+# Optional: Google Cloud TTS (set GOOGLE_APPLICATION_CREDENTIALS env var)
+# google-cloud-texttospeech>=2.14.0
+
+# Optional: Offline TTS
+# pyttsx3>=2.90
+
+# Optional: WAV-to-MP3 conversion (used with pyttsx3)
+# pydub>=0.25.1
+
+# Optional: Dropbox upload (set DROPBOX_ACCESS_TOKEN env var)
+# dropbox>=11.36.0
+
+# Optional: Windows desktop notifications (Windows only, not needed on Railway)
+# win10toast>=0.9
